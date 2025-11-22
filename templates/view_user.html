@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Xem người dùng - Dự án Cơ sở{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-6 mx-auto">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h1 class="h2 fw-bold mb-1">Chi tiết người dùng</h1>
+                <p class="text-muted mb-0">Thông tin tài khoản của {{ user.username }}</p>
+            </div>
+            <a href="/users" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i> Quay lại
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm overflow-hidden">
+            <div class="card-header border-0 bg-primary p-4 text-white">
+                <div class="d-flex align-items-center">
+                    <div class="avatar bg-white text-primary rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                        <span class="fw-bold">{{ user.username[:1].upper() }}</span>
+                    </div>
+                    <div>
+                        <h3 class="mb-0">{{ user.username }}</h3>
+                        <small class="text-white-50">ID: #{{ user.id }}</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row g-4 mb-4">
+                    <div class="col-12">
+                        <div class="p-3 rounded bg-light">
+                            <label class="small text-muted text-uppercase fw-bold mb-1">Tên đăng nhập</label>
+                            <div class="fw-bold text-dark fs-5">{{ user.username }}</div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="p-3 rounded bg-light">
+                            <label class="small text-muted text-uppercase fw-bold mb-1">Thành viên từ</label>
+                            <div class="fw-bold text-dark fs-5">
+                                <i class="far fa-calendar-alt me-2 text-primary"></i>
+                                {{ user.created_at.strftime('%d/%m/%Y') if user.created_at else 'N/A' }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="p-3 rounded bg-light">
+                            <label class="small text-muted text-uppercase fw-bold mb-1">Trạng thái</label>
+                            <div class="fw-bold text-dark fs-5">
+                                <span class="badge bg-success-subtle text-success rounded-pill px-3">Hoạt động</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4 opacity-10">
+
+                <div class="d-flex gap-3">
+                    <a href="/users/{{ user.id }}/edit" class="btn btn-primary flex-grow-1 fw-bold">
+                        <i class="fas fa-edit me-2"></i> Chỉnh sửa
+                    </a>
+                    <a href="/users/{{ user.id }}/delete" class="btn btn-danger flex-grow-1 fw-bold" onclick="return confirm('Bạn có chắc chắn muốn xóa người dùng này?')">
+                        <i class="fas fa-trash me-2"></i> Xóa
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

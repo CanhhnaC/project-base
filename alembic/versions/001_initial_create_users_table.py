@@ -7,6 +7,7 @@ Create Date: 2025-11-22
 """
 from alembic import op
 import sqlalchemy as sa
+from werkzeug.security import generate_password_hash
 
 
 revision = "001"
@@ -25,6 +26,15 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index(op.f("ix_users_username"), "users", ["username"], unique=True)
+    
+    # Seed default admin user
+    admin_password_hash = generate_password_hash("123456")
+    op.execute(
+        sa.insert(sa.table("users", 
+            sa.column("username"), 
+            sa.column("password_hash")
+        )).values(username="admin", password_hash=admin_password_hash)
+    )
 
 
 def downgrade() -> None:

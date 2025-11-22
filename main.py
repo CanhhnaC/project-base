@@ -47,11 +47,11 @@ def login():
         db.close()
         
         if user is None or not user.check_password(password):
-            flash("Invalid username or password", "error")
+            flash("Tên đăng nhập hoặc mật khẩu không chính xác", "error")
             return redirect(url_for("login"))
         
         login_user(user, remember=remember)
-        flash(f"Welcome back, {user.username}!", "success")
+        flash(f"Chào mừng trở lại, {user.username}!", "success")
         return redirect(url_for("index"))
     
     return render_template("login.html")
@@ -68,15 +68,15 @@ def register():
         confirm_password = request.form.get("confirm_password")
         
         if not username or not password:
-            flash("All fields are required!", "error")
+            flash("Tất cả các trường bắt buộc phải được điền!", "error")
             return redirect(url_for("register"))
         
         if password != confirm_password:
-            flash("Passwords do not match!", "error")
+            flash("Mật khẩu không khớp!", "error")
             return redirect(url_for("register"))
         
         if len(password) < 6:
-            flash("Password must be at least 6 characters long!", "error")
+            flash("Mật khẩu phải dài ít nhất 6 ký tự!", "error")
             return redirect(url_for("register"))
         
         db = SessionLocal()
@@ -84,7 +84,7 @@ def register():
         
         if existing_user:
             db.close()
-            flash("Username already registered!", "error")
+            flash("Tên đăng nhập đã được đăng ký!", "error")
             return redirect(url_for("register"))
         
         try:
@@ -95,12 +95,12 @@ def register():
             db.refresh(user)
             db.close()
             
-            flash(f"Account created successfully! Please login.", "success")
+            flash(f"Tài khoản được tạo thành công! Vui lòng đăng nhập.", "success")
             return redirect(url_for("login"))
         except Exception as e:
             db.rollback()
             db.close()
-            flash(f"Error creating account: {str(e)}", "error")
+            flash(f"Lỗi tạo tài khoản: {str(e)}", "error")
             return redirect(url_for("register"))
     
     return render_template("register.html")
@@ -110,7 +110,7 @@ def register():
 @login_required
 def logout():
     logout_user()
-    flash("You have been logged out.", "info")
+    flash("Bạn đã đăng xuất.", "info")
     return redirect(url_for("index"))
 
 
@@ -127,23 +127,35 @@ def users():
 @login_required
 def create_user():
     if request.method == "POST":
-        name = request.form.get("name")
-        email = request.form.get("email")
+        username = request.form.get("username")
+        password = request.form.get("password")
         
-        if not name or not email:
-            flash("Name and email are required!", "error")
+        if not username or not password:
+            flash("Tên đăng nhập và mật khẩu là bắt buộc!", "error")
+            return redirect(url_for("create_user"))
+        
+        if len(password) < 6:
+            flash("Mật khẩu phải dài ít nhất 6 ký tự!", "error")
             return redirect(url_for("create_user"))
         
         db = SessionLocal()
         try:
-            user = User(name=name, email=email)
+            # Check if username already exists
+            existing_user = db.query(User).filter(User.username == username).first()
+            if existing_user:
+                db.close()
+                flash("Tên đăng nhập đã tồn tại!", "error")
+                return redirect(url_for("create_user"))
+            
+            user = User(username=username)
+            user.set_password(password)
             db.add(user)
             db.commit()
-            flash(f"User {name} created successfully!", "success")
+            flash(f"Người dùng {username} được tạo thành công!", "success")
             return redirect(url_for("users"))
         except Exception as e:
             db.rollback()
-            flash(f"Error creating user: {str(e)}", "error")
+            flash(f"Lỗi tạo người dùng: {str(e)}", "error")
             return redirect(url_for("create_user"))
         finally:
             db.close()
@@ -157,8 +169,110 @@ def profile():
     return render_template("profile.html", user=current_user)
 
 
+@app.route("/users/<int:user_id>", methods=["GET"])
+@login_required
+def view_user(user_id):
+    db = SessionLocal()
+    user = db.query(User).get(user_id)
+    db.close()
+    
+    if not user:
+        flash("Không tìm thấy người dùng!", "error")
+        return redirect(url_for("users"))
+    
+    return render_template("view_user.html", user=user)
+
+
+@app.route("/users/<int:user_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_user(user_id):
+    db = SessionLocal()
+    user = db.query(User).get(user_id)
+    db.close()
+    
+    if not user:
+        flash("Không tìm thấy người dùng!", "error")
+        return redirect(url_for("users"))
+    
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+        confirm_password = request.form.get("confirm_password")
+        
+        if not username:
+            flash("Tên đăng nhập là bắt buộc!", "error")
+            return redirect(url_for("edit_user", user_id=user_id))
+        
+        # Check if new username already exists (and it's different from current)
+        if username != user.username:
+            db = SessionLocal()
+            existing_user = db.query(User).filter(User.username == username).first()
+            db.close()
+            if existing_user:
+                flash("Tên đăng nhập đã tồn tại!", "error")
+                return redirect(url_for("edit_user", user_id=user_id))
+        
+        # Only update password if provided
+        if password:
+            if len(password) < 6:
+                flash("Mật khẩu phải dài ít nhất 6 ký tự!", "error")
+                return redirect(url_for("edit_user", user_id=user_id))
+            
+            if password != confirm_password:
+                flash("Mật khẩu không khớp!", "error")
+                return redirect(url_for("edit_user", user_id=user_id))
+        
+        db = SessionLocal()
+        try:
+            user = db.query(User).get(user_id)
+            user.username = username
+            if password:
+                user.set_password(password)
+            db.commit()
+            flash("Người dùng được cập nhật thành công!", "success")
+            return redirect(url_for("view_user", user_id=user_id))
+        except Exception as e:
+            db.rollback()
+            flash(f"Lỗi cập nhật người dùng: {str(e)}", "error")
+            return redirect(url_for("edit_user", user_id=user_id))
+        finally:
+            db.close()
+    
+    return render_template("edit_user.html", user=user)
+
+
+@app.route("/users/<int:user_id>/delete", methods=["GET"])
+@login_required
+def delete_user(user_id):
+    db = SessionLocal()
+    user = db.query(User).get(user_id)
+    
+    if not user:
+        db.close()
+        flash("Không tìm thấy người dùng!", "error")
+        return redirect(url_for("users"))
+    
+    # Prevent deleting current user
+    if user.id == current_user.id:
+        db.close()
+        flash("Bạn không thể xóa tài khoản của chính mình!", "error")
+        return redirect(url_for("view_user", user_id=user_id))
+    
+    try:
+        db.delete(user)
+        db.commit()
+        flash(f"Người dùng {user.username} được xóa thành công!", "success")
+    except Exception as e:
+        db.rollback()
+        flash(f"Lỗi xóa người dùng: {str(e)}", "error")
+    finally:
+        db.close()
+    
+    return redirect(url_for("users"))
+
+
 def main():
-    print("Starting Flask app with authentication...")
+    print("Đang khởi động ứng dụng Flask với xác thực...")
     app.run(debug=True, host="0.0.0.0", port=8000)
 
 

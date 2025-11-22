@@ -23,8 +23,7 @@
                             <thead class="bg-light">
                                 <tr>
                                     <th class="ps-4">ID</th>
-                                    <th>Người dùng</th>
-                                    <th>Email</th>
+                                    <th>Tên đăng nhập</th>
                                     <th>Trạng thái</th>
                                     <th>Tham gia</th>
                                     <th class="text-end pe-4">Hành động</th>
@@ -37,22 +36,19 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="avatar bg-primary-subtle text-primary rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
-                                                    <span class="fw-bold">{{ user.name[:1].upper() if user.name else 'U' }}</span>
+                                                    <span class="fw-bold">{{ user.username[:1].upper() }}</span>
                                                 </div>
                                                 <div>
-                                                    <div class="fw-bold">{{ user.name }}</div>
+                                                    <div class="fw-bold">{{ user.username }}</div>
                                                     <div class="small text-muted">Người dùng</div>
                                                 </div>
                                             </div>
                                         </td>
                                         <td>
-                                            <span class="text-muted">{{ user.email }}</span>
-                                        </td>
-                                        <td>
                                             <span class="badge bg-success-subtle text-success rounded-pill px-3">Hoạt động</span>
                                         </td>
                                         <td>
-                                            <small class="text-muted">{{ user.created_at.strftime('%b %d, %Y') if user.created_at else 'N/A' }}</small>
+                                            <small class="text-muted">{{ user.created_at.strftime('%d/%m/%Y') if user.created_at else 'N/A' }}</small>
                                         </td>
                                         <td class="text-end pe-4">
                                             <div class="btn-group">
