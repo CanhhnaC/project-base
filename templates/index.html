@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Bảng điều khiển - Dự án Cơ sở{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm bg-primary text-white overflow-hidden position-relative">
+            <div class="card-body p-5 position-relative" style="z-index: 1;">
+                <h1 class="display-5 fw-bold mb-2">Chào mừng trở lại, {{ current_user.name if current_user.is_authenticated else 'Khách' }}!</h1>
+                <p class="lead opacity-75 mb-4">Đây là tình hình hoạt động của ứng dụng của bạn hôm nay.</p>
+                
+                {% if not current_user.is_authenticated %}
+                <div class="d-flex gap-3">
+                    <a href="/login" class="btn btn-light text-primary fw-bold px-4">
+                        <i class="fas fa-sign-in-alt me-2"></i> Đăng nhập
+                    </a>
+                    <a href="/register" class="btn btn-outline-light fw-bold px-4">
+                        <i class="fas fa-user-plus me-2"></i> Đăng ký
+                    </a>
+                </div>
+                {% else %}
+                <div class="d-flex gap-3">
+                    <a href="/users/create" class="btn btn-light text-primary fw-bold px-4">
+                        <i class="fas fa-plus me-2"></i> Thêm người dùng
+                    </a>
+                    <a href="/profile" class="btn btn-outline-light fw-bold px-4">
+                        <i class="fas fa-user-circle me-2"></i> Xem hồ sơ
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            <!-- Decorative background elements -->
+            <div class="position-absolute top-0 end-0 opacity-10 p-5">
+                <i class="fas fa-rocket fa-10x"></i>
+            </div>
+            <div class="position-absolute bottom-0 start-0 opacity-10 p-4" style="transform: translate(-30%, 30%);">
+                <div class="rounded-circle bg-white" style="width: 300px; height: 300px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <!-- Stats Cards -->
+    <div class="col-md-4 mb-4 mb-md-0">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h6 class="text-muted text-uppercase fw-bold mb-1">Tổng số người dùng</h6>
+                        <h2 class="fw-bold mb-0">{{ user_count }}</h2>
+                    </div>
+                    <div class="rounded-circle bg-primary-subtle p-3 text-primary">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center text-success small">
+                    <i class="fas fa-arrow-up me-1"></i>
+                    <span class="fw-bold">12%</span>
+                    <span class="text-muted ms-1">so với tháng trước</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4 mb-md-0">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h6 class="text-muted text-uppercase fw-bold mb-1">Phiên hoạt động</h6>
+                        <h2 class="fw-bold mb-0">24</h2>
+                    </div>
+                    <div class="rounded-circle bg-success-subtle p-3 text-success">
+                        <i class="fas fa-signal fa-2x"></i>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center text-success small">
+                    <i class="fas fa-arrow-up me-1"></i>
+                    <span class="fw-bold">5%</span>
+                    <span class="text-muted ms-1">đang trực tuyến</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h6 class="text-muted text-uppercase fw-bold mb-1">Trạng thái hệ thống</h6>
+                        <h2 class="fw-bold mb-0">99.9%</h2>
+                    </div>
+                    <div class="rounded-circle bg-info-subtle p-3 text-info">
+                        <i class="fas fa-server fa-2x"></i>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center text-success small">
+                    <i class="fas fa-check-circle me-1"></i>
+                    <span class="fw-bold">Đang hoạt động</span>
+                    <span class="text-muted ms-1">tất cả hệ thống bình thường</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4 mb-lg-0">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent border-0 py-3 px-4 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">Người dùng mới</h5>
+                <a href="/users" class="btn btn-sm btn-light text-primary fw-bold">Xem tất cả</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">Người dùng</th>
+                                <th>Trạng thái</th>
+                                <th>Tham gia</th>
+                                <th class="text-end pe-4">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in recent_users %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar bg-primary-subtle text-primary rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                            <span class="fw-bold">{{ user.name[:1].upper() if user.name else 'U' }}</span>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark">{{ user.name }}</div>
+                                            <div class="small text-muted">{{ user.email }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-success-subtle text-success rounded-pill">Hoạt động</span></td>
+                                <td class="text-muted small">{{ user.created_at.strftime('%b %d, %Y') if user.created_at else 'N/A' }}</td>
+                                <td class="text-end pe-4">
+                                    <a href="/users/{{ user.id }}" class="btn btn-sm btn-light text-muted"><i class="fas fa-chevron-right"></i></a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent border-0 py-3 px-4">
+                        <h5 class="fw-bold mb-0">Hành động nhanh</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="d-grid gap-3">
+                    <a href="/users/create" class="btn btn-outline-primary text-start p-3 d-flex align-items-center transition-hover">
+                        <div class="rounded bg-primary-subtle p-2 me-3 text-primary">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">Tạo người dùng mới</div>
+                            <div class="small text-muted">Thêm thành viên mới vào nhóm</div>
+                        </div>
+                    </a>
+                    
+                    <a href="#" class="btn btn-outline-secondary text-start p-3 d-flex align-items-center transition-hover">
+                        <div class="rounded bg-secondary-subtle p-2 me-3 text-secondary">
+                            <i class="fas fa-cog"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">Cài đặt hệ thống</div>
+                            <div class="small text-muted">Cấu hình tùy chọn ứng dụng</div>
+                        </div>
+                    </a>
+                    
+                    <a href="#" class="btn btn-outline-info text-start p-3 d-flex align-items-center transition-hover">
+                        <div class="rounded bg-info-subtle p-2 me-3 text-info">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">Xem nhật ký</div>
+                            <div class="small text-muted">Kiểm tra nhật ký hoạt động hệ thống</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

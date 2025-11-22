@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Hồ sơ - Dự án Cơ sở{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-6 mx-auto">
+        <div class="card border-0 shadow-sm overflow-hidden">
+            <div class="card-header border-0 bg-primary p-5 text-center position-relative">
+                <div class="position-absolute top-0 start-0 w-100 h-100 opacity-10" style="background-image: url('https://picsum.photos/800/400?blur=2'); background-size: cover; background-position: center;"></div>
+                <div class="position-relative z-1">
+                    <div class="avatar bg-white text-primary rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center shadow" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                        <span class="fw-bold">{{ current_user.username[:1].upper() if current_user.username else 'U' }}</span>
+                    </div>
+                    <h2 class="text-white fw-bold mb-0">{{ current_user.username }}</h2>
+                    <p class="text-white-50 mb-0">Hồ sơ người dùng</p>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="p-3 rounded bg-light">
+                            <label class="small text-muted text-uppercase fw-bold mb-1">Tên đăng nhập</label>
+                            <div class="fw-bold text-dark fs-5">{{ current_user.username }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="p-3 rounded bg-light">
+                            <label class="small text-muted text-uppercase fw-bold mb-1">Thành viên từ</label>
+                            <div class="fw-bold text-dark fs-5">
+                                <i class="far fa-calendar-alt me-2 text-primary"></i>
+                                {{ current_user.created_at.strftime('%B %d, %Y') if current_user.created_at else 'N/A' }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4 opacity-10">
+
+                <div class="d-flex gap-3">
+                    <a href="/" class="btn btn-outline-secondary flex-grow-1 fw-bold">
+                        <i class="fas fa-arrow-left me-2"></i> Trang chủ
+                    </a>
+                    <a href="/logout" class="btn btn-danger flex-grow-1 fw-bold">
+                        <i class="fas fa-sign-out-alt me-2"></i> Đăng xuất
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

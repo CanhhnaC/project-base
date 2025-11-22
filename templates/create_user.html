@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Tạo người dùng - Dự án Cơ sở{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-6 mx-auto">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h1 class="h2 fw-bold mb-1">Tạo người dùng</h1>
+                <p class="text-muted mb-0">Thêm người dùng mới vào hệ thống.</p>
+            </div>
+            <a href="/users" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i> Quay lại
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" action="/users/create">
+                    <div class="mb-4">
+                        <label for="name" class="form-label fw-bold">Họ và tên</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="fas fa-user text-muted"></i>
+                            </span>
+                            <input type="text" class="form-control border-start-0 ps-0 bg-light" id="name" name="name" placeholder="ví dụ: Nguyễn Văn A" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="email" class="form-label fw-bold">Địa chỉ email</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="fas fa-envelope text-muted"></i>
+                            </span>
+                            <input type="email" class="form-control border-start-0 ps-0 bg-light" id="email" name="email" placeholder="ví dụ: nguyen@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary py-2 fw-bold">
+                            <i class="fas fa-save me-2"></i> Tạo người dùng
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
